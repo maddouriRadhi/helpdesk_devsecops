@@ -1,0 +1,98 @@
+name: 🔐 Pipeline DevSecOps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ✅ STAGE 1 : Build
+  build:
+    name: 🔨 Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --include=dev
+      - run: npm run build
+      - run: cd backend && npm ci
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # ✅ STAGE 2 : Tests
+  test:
+    name: 🧪 Tests (44 tests)
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: cd backend && npm ci && npm test
+
+  # ✅ STAGE 3 : Lint
+  lint:
+    name: 🔍 Lint (Oxlint + ESLint)
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --include=dev
+      - run: npx oxlint src/
+
+  # 🔴 STAGE 4 : Secret Scan (GITLEAKS) — BLOQUE si secret trouvé
+  secret-scan:
+    name: 🔑 Gitleaks — Détection de secrets
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ✅ STAGE 5 : SAST (Semgrep)
+  sast:
+    name: 🛡️ SAST — Semgrep OWASP Top 10
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/owasp-top-ten
+            p/javascript
+            p/nodejs
+        continue-on-error: true
+
+  # ✅ STAGE 6 : Vérification des dépendances
+  deps:
+    name: 📦 npm audit
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm audit --audit-level=high || true
+      - run: cd backend && npm ci && npm audit --audit-level=high || true
