@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>⚠️ Démo XSS — Version VULNÉRABLE</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .vuln { background: #ffe0e0; border: 2px solid red; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    .secure { background: #e0ffe0; border: 2px solid green; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    h1 { color: #333; }
+    .label { font-weight: bold; font-size: 18px; }
+    button { padding: 10px 20px; margin: 10px; cursor: pointer; font-size: 16px; border-radius: 5px; border: none; }
+    .btn-vuln { background: red; color: white; }
+    .btn-sec { background: green; color: white; }
+    #comments-vuln, #comments-sec { min-height: 60px; padding: 10px; background: white; border: 1px solid #ccc; border-radius: 4px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🔴 Démonstration XSS — Vulnérable vs Sécurisé</h1>
+
+  <div class="vuln">
+    <div class="label">❌ VERSION VULNÉRABLE (port 3002) — utilise innerHTML</div>
+    <p>Le commentaire <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code> va S'EXÉCUTER !</p>
+    <button class="btn-vuln" onclick="chargerVulnerable()">Charger les commentaires (VULNÉRABLE)</button>
+    <div id="comments-vuln">Cliquez le bouton...</div>
+  </div>
+
+  <div class="secure">
+    <div class="label">✅ VERSION SÉCURISÉE (port 8080) — utilise textContent</div>
+    <p>Le commentaire sera affiché comme TEXTE — aucun script ne s'exécute.</p>
+    <button class="btn-sec" onclick="chargerSecurise()">Charger les commentaires (SÉCURISÉ)</button>
+    <div id="comments-sec">Cliquez le bouton...</div>
+  </div>
+
+  <script>
+    // ⚠️ Token vulnérable — remplacez par votre token
+    const TOKEN_VULN = localStorage.getItem('tokenVuln') || prompt('Collez votre token VULNÉRABLE (port 3002):');
+    const TOKEN_SEC  = localStorage.getItem('tokenSec')  || prompt('Collez votre token AGENT (port 8080):');
+    if (TOKEN_VULN) localStorage.setItem('tokenVuln', TOKEN_VULN);
+    if (TOKEN_SEC)  localStorage.setItem('tokenSec',  TOKEN_SEC);
+
+    async function chargerVulnerable() {
+      const div = document.getElementById('comments-vuln');
+      div.innerHTML = 'Chargement...';
+      try {
+        // Récupère tous les tickets
+        const tickets = await fetch('http://localhost:3002/api/tickets', {
+          headers: { Authorization: 'Bearer ' + TOKEN_VULN }
+        }).then(r => r.json());
+
+        let html = '';
+        for (const t of tickets.slice(0, 3)) {
+          const comments = await fetch(`http://localhost:3002/api/tickets/${t.id}/comments`, {
+            headers: { Authorization: 'Bearer ' + TOKEN_VULN }
+          }).then(r => r.json()).catch(() => []);
+          for (const c of comments) {
+            // ❌ innerHTML — EXÉCUTE le script !
+            html += `<p><b>${t.titre} :</b> ${c.contenu}</p>`;
+          }
+        }
+        div.innerHTML = html || 'Aucun commentaire trouvé.';
+      } catch(e) { div.innerHTML = 'Erreur: ' + e.message; }
+    }
+
+    async function chargerSecurise() {
+      const div = document.getElementById('comments-sec');
+      div.innerHTML = 'Chargement...';
+      try {
+        const tickets = await fetch('http://localhost:8080/api/tickets', {
+          headers: { Authorization: 'Bearer ' + TOKEN_SEC }
+        }).then(r => r.json());
+
+        div.innerHTML = '';
+        for (const t of tickets.slice(0, 3)) {
+          const comments = await fetch(`http://localhost:8080/api/tickets/${t.id}/comments`, {
+            headers: { Authorization: 'Bearer ' + TOKEN_SEC }
+          }).then(r => r.json()).catch(() => []);
+          for (const c of comments) {
+            // ✅ textContent — AFFICHE comme texte, ne s'exécute PAS
+            const p = document.createElement('p');
+            const b = document.createElement('b');
+            b.textContent = t.titre + ' : ';
+            p.appendChild(b);
+            p.appendChild(document.createTextNode(c.contenu));
+            div.appendChild(p);
+          }
+        }
+        if (!div.children.length) div.textContent = 'Aucun commentaire trouvé.';
+      } catch(e) { div.innerHTML = 'Erreur: ' + e.message; }
+    }
+  </script>
+</body>
+</html>

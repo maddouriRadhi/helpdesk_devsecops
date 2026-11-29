@@ -1,8 +1,8 @@
-{
+﻿{
   "__inputs": [],
   "__requires": [],
   "annotations": { "list": [] },
-  "description": "Dashboard de sécurité HelpDesk DevSecOps — Logs, attaques, événements",
+  "description": "Dashboard securite HelpDesk DevSecOps",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -10,7 +10,7 @@
   "links": [],
   "panels": [
     {
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "fieldConfig": { "defaults": {}, "overrides": [] },
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
       "id": 1,
@@ -23,17 +23,17 @@
       },
       "targets": [
         {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "count_over_time({service=~\"helpdesk.*backend.*\"} | json | security_event=`true` [$__range])",
-          "legendFormat": "Événements sécurité",
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "count_over_time({service=\"backend\", security_event=\"true\"} [$__range])",
+          "legendFormat": "Evenements securite",
           "refId": "A"
         }
       ],
-      "title": "🚨 Événements de sécurité",
+      "title": "Evenements de securite",
       "type": "stat"
     },
     {
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "fieldConfig": { "defaults": {}, "overrides": [] },
       "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
       "id": 2,
@@ -46,17 +46,17 @@
       },
       "targets": [
         {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "count_over_time({service=~\"helpdesk.*backend.*\"} | json | message=`login_failed` [$__range])",
-          "legendFormat": "Logins échoués",
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "count_over_time({service=\"backend\"} |= \"login_failed\" [$__range])",
+          "legendFormat": "Logins ecoues",
           "refId": "A"
         }
       ],
-      "title": "🔐 Tentatives de login échouées",
+      "title": "Tentatives de login echouees",
       "type": "stat"
     },
     {
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "fieldConfig": { "defaults": {}, "overrides": [] },
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
       "id": 3,
@@ -69,17 +69,17 @@
       },
       "targets": [
         {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "count_over_time({service=~\"helpdesk.*backend.*\"} | json | message=`bruteforce_detected` [$__range])",
-          "legendFormat": "Bruteforce détecté",
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "count_over_time({service=\"backend\"} |= \"bruteforce_detected\" [$__range])",
+          "legendFormat": "Bruteforce detecte",
           "refId": "A"
         }
       ],
-      "title": "⚔️ Attaques bruteforce",
+      "title": "Attaques bruteforce",
       "type": "stat"
     },
     {
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "fieldConfig": { "defaults": {}, "overrides": [] },
       "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
       "id": 4,
@@ -92,17 +92,17 @@
       },
       "targets": [
         {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "count_over_time({service=~\"helpdesk.*backend.*\"} | json | message=`login_success` [$__range])",
-          "legendFormat": "Logins réussis",
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "count_over_time({service=\"backend\"} |= \"login_success\" [$__range])",
+          "legendFormat": "Logins reussis",
           "refId": "A"
         }
       ],
-      "title": "✅ Connexions réussies",
+      "title": "Connexions reussies",
       "type": "stat"
     },
     {
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "fieldConfig": { "defaults": {}, "overrides": [] },
       "gridPos": { "h": 10, "w": 24, "x": 0, "y": 4 },
       "id": 5,
@@ -118,17 +118,17 @@
       },
       "targets": [
         {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{service=~\"helpdesk.*backend.*\"} | json | security_event=`true`",
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "{service=\"backend\", security_event=\"true\"}",
           "legendFormat": "",
           "refId": "A"
         }
       ],
-      "title": "🚨 Journal des événements de sécurité",
+      "title": "Journal des evenements de securite",
       "type": "logs"
     },
     {
-      "datasource": { "type": "loki", "uid": "loki" },
+      "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
       "fieldConfig": { "defaults": {}, "overrides": [] },
       "gridPos": { "h": 10, "w": 24, "x": 0, "y": 14 },
       "id": 6,
@@ -144,24 +144,24 @@
       },
       "targets": [
         {
-          "datasource": { "type": "loki", "uid": "loki" },
-          "expr": "{service=~\"helpdesk.*backend.*\"}",
+          "datasource": { "type": "loki", "uid": "P8E80F9AEF21F6940" },
+          "expr": "{service=\"backend\"}",
           "legendFormat": "",
           "refId": "A"
         }
       ],
-      "title": "📋 Tous les logs backend",
+      "title": "Tous les logs backend",
       "type": "logs"
     }
   ],
   "refresh": "10s",
   "schemaVersion": 38,
-  "tags": ["devsecops", "security", "helpdesk"],
+  "tags": ["devsecops", "security", "helpdeck"],
   "templating": { "list": [] },
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "HelpDesk DevSecOps — Sécurité",
+  "title": "HelpDesk DevSecOps — Securite",
   "uid": "helpdesk-security",
   "version": 1
 }
