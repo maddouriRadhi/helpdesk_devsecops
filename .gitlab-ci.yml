@@ -70,7 +70,7 @@ deps:
     - cd backend && npm audit --audit-level=high --omit=dev
 
 # 6. Image : construction et publication des images Docker
-image:
+docker-build:
   stage: image
   image: docker:27
   services:
